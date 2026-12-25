@@ -28,6 +28,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tabs{display:flex;gap:6px;margin-top:12px}
 .tabs button{flex:1;min-height:40px;background:rgba(255,255,255,.12);color:#fff}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--brand);font-weight:600}
+#range{flex:none;width:auto;min-height:40px;border:0;border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:rgba(255,255,255,.12);color:#fff}
+#range option{color:#14201c}
 #chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
 #chips:empty{display:none}
 #chips button{flex:none;min-height:36px;font-size:14px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.12);color:#fff}
@@ -80,6 +82,9 @@ input[type=file]{font-size:15px;width:100%;margin:6px 0}
   <div class="tabs" role="group" aria-label="顯示範圍">
     <button id="tOpen" aria-pressed="true">營業中</button>
     <button id="tAll" aria-pressed="false">全部</button>
+    <select id="range" aria-label="距離範圍">
+      <option value="2">2 km 內</option><option value="5">5 km 內</option><option value="20">20 km 內</option><option value="50">50 km 內</option><option value="300">300 km 內</option><option value="0">不限距離</option>
+    </select>
   </div>
   <div id="chips" role="group" aria-label="選擇清單"></div>
   <input id="q" type="search" placeholder="搜尋店名或備註" autocomplete="off">
@@ -335,10 +340,13 @@ function render(){
   if (view !== '*' && !names.some(([n]) => n === view)) view = '*';
   $('chips').innerHTML = names.length > 1 ? [['*', '全部清單'], ...names.map(([n]) => [n, n])].map(([v, t]) => `<button data-v="${esc(v)}" aria-pressed="${v === view}">${esc(t)}</button>`).join('') : '';
   const pool = view === '*' ? places : places.filter(p => p.lists.includes(view));
-  const rows = pool.map(p => {
+  let rows = pool.map(p => {
     const loc = p.loc || p.hint;
     return {p, s: openState(p), d: (me && loc) ? dist(me, loc) : null};
   }).filter(r => !q || (r.p.name || '').toLowerCase().includes(q) || r.p.title.toLowerCase().includes(q) || noteOf(r.p).toLowerCase().includes(q) || r.p.lists.some(l => l.toLowerCase().includes(q)));
+  const rng = +$('range').value;
+  let far = 0, noLoc = 0;
+  if (rng && me) rows = rows.filter(r => { if (r.d == null){ noLoc++; return false; } if (r.d > rng * 1000){ far++; return false; } return true; });
   const openRows = rows.filter(r => r.s.open);
   const shown = mode === 'open' ? openRows : rows;
   shown.sort((a, b) => {
@@ -357,7 +365,7 @@ function render(){
     if (todo) notice = `<div class="msg">有 ${todo} 家店還沒查營業時間。到「設定」按「查詢尚未查過的店」。</div>`;
   }
   $('notice').innerHTML = notice;
-  $('cnt').textContent = places.length ? `營業中 ${openRows.length} 家／${view === '*' ? (names.length > 1 ? names.length + ' 份清單' : '清單') : '「' + view + '」'}共 ${pool.length} 家${q ? '（已篩選）' : ''}` : '';
+  $('cnt').textContent = places.length ? `營業中 ${openRows.length} 家／${view === '*' ? (names.length > 1 ? names.length + ' 份清單' : '清單') : '「' + view + '」'}共 ${pool.length} 家${q ? '（已篩選）' : ''}${far ? `，${far} 家超過 ${rng} km 沒顯示` : ''}${noLoc ? `，${noLoc} 家還沒查到位置` : ''}${rng && !me ? '（還沒定位，先不篩距離）' : ''}` : '';
   $('list').innerHTML = shown.map(r => {
     const p = r.p, nm = p.name || p.title;
     const href = p.mapsUri || p.url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.title));
@@ -502,6 +510,9 @@ function ask(text){
 $('tOpen').onclick = () => { mode = 'open'; $('tOpen').setAttribute('aria-pressed', 'true'); $('tAll').setAttribute('aria-pressed', 'false'); render(); };
 $('tAll').onclick = () => { mode = 'all'; $('tAll').setAttribute('aria-pressed', 'true'); $('tOpen').setAttribute('aria-pressed', 'false'); render(); };
 $('q').oninput = render;
+$('range').value = String(ls.get('wtg.range', 50));
+if (!$('range').value) $('range').value = '50';
+$('range').onchange = () => { ls.set('wtg.range', +$('range').value); render(); };
 $('relocate').onclick = locate;
 $('openSet').onclick = () => { updateSettings(); $('set').showModal(); };
 $('closeSet').onclick = () => { $('set').close(); render(); };
