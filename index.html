@@ -213,6 +213,17 @@ function nameFromUrl(u){
   if (!m) return '';
   try{ return decodeURIComponent(m[1].replace(/\+/g, ' ')); }catch(e){ return m[1]; }
 }
+function cidFromUrl(u){
+  const m = (u || '').match(/0x[0-9a-f]+:0x([0-9a-f]+)/i);
+  if (m){ try{ return BigInt('0x' + m[1]).toString(); }catch(e){} }
+  const c = (u || '').match(/[?&]cid=(\d+)/);
+  return c ? c[1] : '';
+}
+const cidOf = uri => { const m = (uri || '').match(/[?&]cid=(\d+)/); return m ? m[1] : ''; };
+function matchState(p){
+  if (!p.cid || !p.mapsUri || p.skip) return 'unknown';
+  return cidOf(p.mapsUri) === p.cid ? 'ok' : 'bad';
+}
 function isCoordTitle(t){ return /^\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+\s*$/.test(t || ''); }
 
 function csvToItems(text){
@@ -220,7 +231,7 @@ function csvToItems(text){
   if (!rows.length) return [];
   let h = rows[0].map(x => x.trim().toLowerCase());
   const idx = names => h.findIndex(x => names.includes(x));
-  let iT = idx(['title','標題','名稱','タイトル']), iN = idx(['note','附註','備註','メモ']),
+  let iT = idx(['title','標題','名稱','タイトル']), iN = idx(['note','筆記','附註','備註','メモ']),
       iU = idx(['url','網址']), iC = idx(['comment','評論','留言']);
   let body = rows.slice(1);
   if (iT < 0 && iU < 0){ iT = 0; iN = 1; iU = 2; body = rows; }
@@ -229,10 +240,11 @@ function csvToItems(text){
     const url = (iU >= 0 ? r[iU] : '').trim();
     let title = (iT >= 0 ? r[iT] : '').trim() || nameFromUrl(url);
     if (!title && !url) continue;
+    if (url && !/^https?:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(url)) continue;
     const note = [iN >= 0 ? r[iN] : '', iC >= 0 ? r[iC] : ''].map(x => (x || '').trim()).filter(Boolean).join('｜');
     let hint = coordsFromUrl(url);
     if (!hint && isCoordTitle(title)){ const c = title.split(',').map(Number); hint = {lat: c[0], lng: c[1]}; }
-    out.push({id: url || ('t:' + title), title: title || '（未命名地點）', note, url, hint});
+    out.push({id: url || ('t:' + title), title: title || '（未命名地點）', note, url, hint, cid: cidFromUrl(url)});
   }
   return out;
 }
@@ -369,13 +381,14 @@ function render(){
   $('list').innerHTML = shown.map(r => {
     const p = r.p, nm = p.name || p.title;
     const href = p.mapsUri || p.url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.title));
-    const sub = [p.name && p.name !== p.title ? '清單名稱：' + p.title : '', noteOf(p), p.addr].filter(Boolean).join('　');
+    const ms = matchState(p);
+    const sub = [ms === 'bad' ? '⚠ 可能不是你存的那家' : '', p.name && p.name !== p.title ? '清單名稱：' + p.title : '', noteOf(p), p.addr].filter(Boolean).join('　');
     const tags = view === '*' && names.length > 1 ? p.lists.map(l => `<span class="tag">${esc(l)}</span>`).join('') : '';
     return `<li class="p"><a href="${esc(href)}" target="_blank" rel="noopener">
       <span class="nm">${esc(nm)}</span><span class="ds">${esc(fmtD(r.d))}</span>
       <span class="st ${r.s.k}">${esc(r.s.txt)}</span><span></span>
       ${tags || sub ? `<span class="sub">${tags}${esc(sub)}</span>` : ''}
-    </a>${(p.fetchedAt || p.err) && !p.skip ? `<div style="padding:0 14px 10px"><button class="fix" data-id="${esc(p.id)}">比對錯店了？</button></div>` : ''}</li>`;
+    </a>${(p.fetchedAt || p.err) && !p.skip && ms !== 'ok' ? `<div style="padding:0 14px 10px"><button class="fix" data-id="${esc(p.id)}">比對錯店了？</button></div>` : ''}</li>`;
   }).join('') || (places.length ? `<div class="msg">${mode === 'open' ? '現在清單裡沒有營業中的店。按「全部」看所有店。' : '沒有符合的店。'}</div>` : '');
   updateSettings();
 }
@@ -412,7 +425,7 @@ function explain(status, msg){
 }
 async function lookup(p, query){
   const key = ls.get(K.key, '');
-  const body = {textQuery: query || p.title, languageCode: 'zh-TW', pageSize: 1};
+  const body = {textQuery: query || p.title, languageCode: 'zh-TW', pageSize: p.cid ? 5 : 1};
   if (p.hint) body.locationBias = {circle: {center: {latitude: p.hint.lat, longitude: p.hint.lng}, radius: 500}};
   let res;
   try{ res = await fetch('https://places.googleapis.com/v1/places:searchText', {
@@ -432,7 +445,8 @@ async function lookup(p, query){
     throw e;
   }
   addUsage();
-  const r = (j.places || [])[0];
+  const found = j.places || [];
+  const r = (p.cid && found.find(x => cidOf(x.googleMapsUri) === p.cid)) || found[0];
   if (!r){ p.fetchedAt = Date.now(); p.err = '找不到這家店'; p.hours = null; return; }
   p.placeId = r.id;
   p.name = r.displayName && r.displayName.text || '';
@@ -569,7 +583,7 @@ $('doImport').onclick = () => {
     for (const it of x.items){
       let p = byId.get(it.id);
       if (!p){ p = Object.assign({}, it, {lists: [], notes: {}}); delete p.note; byId.set(it.id, p); places.push(p); }
-      Object.assign(p, {title: it.title, url: it.url, hint: it.hint});
+      Object.assign(p, {title: it.title, url: it.url, hint: it.hint, cid: it.cid});
       if (!p.lists.includes(x.name)) p.lists.push(x.name);
       if (it.note) p.notes[x.name] = it.note;
       if (isCoordTitle(p.title) && p.hint){ p.skip = true; p.name = p.name || '地圖上標記的位置'; }
