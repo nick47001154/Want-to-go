@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>想去的地方・營業中</title>
+<meta name="theme-color" content="#0f6b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="想去營業中">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#101513);--card:light-dark(#fff,#18201d);--ink:light-dark(#14201c,#e8efec);--mute:light-dark(#5d6b66,#9fb0aa);--line:light-dark(#e3e0d8,#26312d);--brand:#0f6b5c;--open:light-dark(#0b7a3b,#5fd48e);--soon:light-dark(#b35c00,#ffb15c);--shut:light-dark(#a4262c,#ff8a8f);--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;position:sticky;top:0;z-index:5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.15;margin:0;flex:1}
+#loc{font-size:13px;opacity:.9;margin-top:4px}
+button,.btn{font:inherit;font-size:15px;border:0;border-radius:10px;min-height:44px;padding:0 14px;background:var(--card);color:var(--ink);cursor:pointer}
+header button{background:rgba(255,255,255,.16);color:#fff}
+button.pri{background:var(--brand);color:#fff}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tabs button{flex:1;min-height:40px;background:rgba(255,255,255,.12);color:#fff}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--brand);font-weight:600}
+#q{width:100%;margin-top:10px;font-size:16px;min-height:42px;border-radius:10px;border:0;padding:0 12px;background:rgba(255,255,255,.95);color:#14201c}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:720px;margin:0 auto}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0}
+li.p{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+li.p a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;color:inherit;text-decoration:none}
+.nm{font-weight:600;font-size:17px;line-height:1.3}
+.ds{font-variant-numeric:tabular-nums;font-weight:600;text-align:end;white-space:nowrap}
+.st{font-size:14px}
+.st.o{color:var(--open)}.st.s{color:var(--soon)}.st.c{color:var(--shut)}.st.u{color:var(--mute)}
+.sub{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.fix{grid-column:1/-1;justify-self:start;min-height:36px;font-size:13px;padding:0 10px;margin-top:4px;background:transparent;border:1px solid var(--line);color:var(--mute)}
+.cnt{font-size:13px;color:var(--mute);margin:4px 4px 10px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;background:var(--bg);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.dh h2{margin:0;font-size:19px;flex:1}
+.db{padding:4px 16px 20px}
+.db h3{font-size:16px;margin:18px 0 6px}
+.db p,.db li{font-size:14px;color:var(--mute)}
+.db ol{padding-left:20px;margin:6px 0}
+label{display:block;font-size:14px;margin:6px 0 4px}
+input[type=password],input[type=text],select{width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--card);color:var(--ink)}
+input[type=file]{font-size:15px;width:100%;margin:6px 0}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.small{font-size:13px;color:var(--mute)}
+.err{color:var(--shut);font-size:14px;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>想去的地方・營業中</h1>
+    <button id="relocate" aria-label="重新定位">📍 定位</button>
+    <button id="openSet" aria-label="設定">設定</button>
+  </div>
+  <div id="loc">正在取得你的位置…</div>
+  <div class="tabs" role="group" aria-label="顯示範圍">
+    <button id="tOpen" aria-pressed="true">營業中</button>
+    <button id="tAll" aria-pressed="false">全部</button>
+  </div>
+  <input id="q" type="search" placeholder="搜尋店名或備註" autocomplete="off">
+</header>
+<main>
+  <div id="notice"></div>
+  <div class="cnt" id="cnt"></div>
+  <ul id="list"></ul>
+</main>
+
+<dialog id="set">
+  <div class="dh"><h2>設定</h2><button id="closeSet">完成</button></div>
+  <div class="db">
+    <h3>1. API 金鑰</h3>
+    <p>金鑰只存在這支手機的瀏覽器裡，不會傳到別的地方，只用來向 Google 查店家資料。</p>
+    <label for="key">貼上你的 Places API (New) 金鑰</label>
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
+    <div class="row" style="margin-top:8px"><button id="saveKey" class="pri">儲存金鑰</button><button id="clearKey">清除金鑰</button></div>
+    <p id="keyState" class="small"></p>
+
+    <h3>2. 匯入清單</h3>
+    <p>選 Google Takeout 下載的 .zip（裡面有「已儲存」資料夾），或直接選「想去的地方.csv」。</p>
+    <input id="file" type="file" accept=".zip,.csv,text/csv,application/zip">
+    <div id="pickWrap" hidden>
+      <label for="pick">要用哪一份清單</label>
+      <select id="pick"></select>
+    </div>
+    <p id="fileState" class="small"></p>
+    <button id="doImport" class="pri" disabled>匯入這份清單</button>
+
+    <h3>3. 查詢營業時間</h3>
+    <p id="fetchInfo" class="small"></p>
+    <div class="row"><button id="fetchNew" class="pri">查詢尚未查過的店</button><button id="fetchAll">全部重新查詢</button><button id="stop" hidden>停止</button></div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <p id="fetchState" class="small" aria-live="polite"></p>
+    <div id="fetchErr" class="err"></div>
+
+    <h3>本月用量</h3>
+    <p id="usage" class="small"></p>
+    <p class="small">每查一家店算一次「Text Search Enterprise」，Google 每月前 1,000 次免費。這裡的數字是這支手機自己記的，正式用量以 Google Cloud 帳單頁為準。</p>
+
+    <h3>資料</h3>
+    <button id="wipe">清除清單和查過的資料</button>
+  </div>
+</dialog>
+
+<dialog id="fixDlg">
+  <div class="dh"><h2>重新比對這家店</h2><button id="fixCancel">取消</button></div>
+  <div class="db">
+    <p id="fixWas"></p>
+    <label for="fixQ">用什麼字搜尋（可以加上城市或分店名）</label>
+    <input id="fixQ" type="text">
+    <div class="row" style="margin-top:10px"><button id="fixGo" class="pri">重新查詢（算 1 次）</button></div>
+    <p id="fixState" class="err"></p>
+  </div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const K = {key:'wtg.key', places:'wtg.places', usage:'wtg.usage', list:'wtg.listName'};
+const FREE = 1000;
+const FIELDS = 'places.id,places.displayName,places.formattedAddress,places.location,places.regularOpeningHours,places.utcOffsetMinutes,places.googleMapsUri,places.businessStatus';
+const DAY = ['日','一','二','三','四','五','六'];
+
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let places = ls.get(K.places, []);
+let me = null;          // {lat,lng,acc}
+let mode = 'open';
+let pendingCsv = null;  // {name, rows}
+let stopFlag = false, busy = false;
+
+/* ---------- CSV ---------- */
+function parseCsv(text){
+  text = text.replace(/^\uFEFF/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ','){ row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r'){
+      if (c === '\r' && text[i+1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += c;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+
+function coordsFromUrl(u){
+  if (!u) return null;
+  let s = u; try{ s = decodeURIComponent(u); }catch(e){}
+  let m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ||
+          s.match(/\/search\/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/) ||
+          s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/) ||
+          s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (!m) return null;
+  const lat = +m[1], lng = +m[2];
+  return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) ? {lat, lng} : null;
+}
+function nameFromUrl(u){
+  const m = (u || '').match(/\/maps\/place\/([^/@?]+)/);
+  if (!m) return '';
+  try{ return decodeURIComponent(m[1].replace(/\+/g, ' ')); }catch(e){ return m[1]; }
+}
+function isCoordTitle(t){ return /^\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+\s*$/.test(t || ''); }
+
+function csvToItems(text){
+  const rows = parseCsv(text);
+  if (!rows.length) return [];
+  let h = rows[0].map(x => x.trim().toLowerCase());
+  const idx = names => h.findIndex(x => names.includes(x));
+  let iT = idx(['title','標題','名稱','タイトル']), iN = idx(['note','附註','備註','メモ']),
+      iU = idx(['url','網址']), iC = idx(['comment','評論','留言']);
+  let body = rows.slice(1);
+  if (iT < 0 && iU < 0){ iT = 0; iN = 1; iU = 2; body = rows; }
+  const out = [];
+  for (const r of body){
+    const url = (iU >= 0 ? r[iU] : '').trim();
+    let title = (iT >= 0 ? r[iT] : '').trim() || nameFromUrl(url);
+    if (!title && !url) continue;
+    const note = [iN >= 0 ? r[iN] : '', iC >= 0 ? r[iC] : ''].map(x => (x || '').trim()).filter(Boolean).join('｜');
+    let hint = coordsFromUrl(url);
+    if (!hint && isCoordTitle(title)){ const c = title.split(',').map(Number); hint = {lat: c[0], lng: c[1]}; }
+    out.push({id: url || ('t:' + title), title: title || '（未命名地點）', note, url, hint});
+  }
+  return out;
+}
+
+/* ---------- ZIP (只讀 Takeout 裡的 CSV) ---------- */
+async function unzipCsvs(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--){
+    if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('這個 zip 讀不出來');
+  const n = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const out = [];
+  for (let k = 0; k < n; k++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + el + cl;
+    if (!/\.csv$/i.test(name)) continue;
+    const lnl = dv.getUint16(off + 26, true), lel = dv.getUint16(off + 28, true);
+    const data = u8.subarray(off + 30 + lnl + lel, off + 30 + lnl + lel + csize);
+    let bytes;
+    if (method === 0) bytes = data;
+    else if (method === 8){
+      if (typeof DecompressionStream === 'undefined') throw new Error('這個瀏覽器不能直接開 zip，請先解壓縮再選 CSV 檔');
+      const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      bytes = new Uint8Array(await new Response(ds).arrayBuffer());
+    } else continue;
+    out.push({name, text: new TextDecoder().decode(bytes)});
+  }
+  return out;
+}
+
+/* ---------- 營業時間 ---------- */
+function placeNow(off){
+  const o = (typeof off === 'number') ? off : -new Date().getTimezoneOffset();
+  const d = new Date(Date.now() + o * 60000);
+  return {day: d.getUTCDay(), m: d.getUTCDay() * 1440 + d.getUTCHours() * 60 + d.getUTCMinutes()};
+}
+const fmt = mins => { mins = ((mins % 1440) + 1440) % 1440; return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0'); };
+function openState(p){
+  if (p.status === 'CLOSED_PERMANENTLY') return {k:'c', open:false, txt:'已永久歇業', rank:4};
+  if (p.status === 'CLOSED_TEMPORARILY') return {k:'c', open:false, txt:'暫停營業', rank:4};
+  if (p.skip) return {k:'u', open:null, txt:'地圖上標記的位置，沒有營業時間', rank:3};
+  const per = p.hours;
+  if (!per || !per.length) return {k:'u', open:null, txt: p.err === '找不到這家店' ? '找不到這家店，可以換個名稱重新比對' : p.err ? '查詢失敗，可以再查一次' : (p.fetchedAt ? '沒有營業時間資料' : '尚未查詢'), rank:3};
+  if (per.length === 1 && per[0].open && !per[0].close) return {k:'o', open:true, txt:'24 小時營業', rank:0};
+  const W = 10080, now = placeNow(p.utc);
+  let best = null, next = null;
+  for (const x of per){
+    if (!x.open) continue;
+    const o = x.open.day * 1440 + (x.open.hour || 0) * 60 + (x.open.minute || 0);
+    let c = x.close ? x.close.day * 1440 + (x.close.hour || 0) * 60 + (x.close.minute || 0) : o + 1440;
+    if (c <= o) c += W;
+    for (const m of [now.m, now.m + W]){
+      if (m >= o && m < c){ const left = c - m; if (!best || left > best.left) best = {left, at: c}; }
+    }
+    const wait = ((o - now.m) % W + W) % W;
+    if (wait > 0 && (!next || wait < next.wait)) next = {wait, o};
+  }
+  if (best){
+    const at = fmt(best.at);
+    if (best.left <= 60) return {k:'s', open:true, txt:`營業中・再 ${best.left} 分鐘打烊（${at}）`, rank:1};
+    return {k:'o', open:true, txt:`營業中・${at} 打烊`, rank:0};
+  }
+  if (next){
+    const od = Math.floor(((next.o % W) + W) % W / 1440);
+    const when = next.wait < 1440 && od === now.day ? '今天' : (next.wait < 2880 && od === (now.day + 1) % 7 ? '明天' : '週' + DAY[od]);
+    return {k:'c', open:false, txt:`休息中・${when} ${fmt(next.o)} 開`, rank:2, wait: next.wait};
+  }
+  return {k:'c', open:false, txt:'休息中', rank:2};
+}
+
+/* ---------- 距離 ---------- */
+function dist(a, b){
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtD = d => d == null ? '' : d < 1000 ? Math.round(d / 10) * 10 + ' m' : d < 100000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d / 1000).toLocaleString() + ' km';
+
+function locate(){
+  if (!navigator.geolocation){ $('loc').textContent = '這個瀏覽器不能定位，列表照名稱排序'; return; }
+  $('loc').textContent = '正在取得你的位置…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    me = {lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy};
+    const t = new Date();
+    $('loc').textContent = `已定位（誤差約 ${Math.round(me.acc)} m，${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}）`;
+    render();
+  }, err => {
+    $('loc').textContent = err.code === 1 ? '沒有定位權限：請在瀏覽器設定允許這個網站使用位置' : '暫時抓不到位置，按「定位」再試一次';
+    render();
+  }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+}
+
+/* ---------- 畫面 ---------- */
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const rows = places.map(p => {
+    const loc = p.loc || p.hint;
+    return {p, s: openState(p), d: (me && loc) ? dist(me, loc) : null};
+  }).filter(r => !q || (r.p.name || '').toLowerCase().includes(q) || r.p.title.toLowerCase().includes(q) || (r.p.note || '').toLowerCase().includes(q));
+  const openRows = rows.filter(r => r.s.open);
+  const shown = mode === 'open' ? openRows : rows;
+  shown.sort((a, b) => {
+    if (mode === 'all' && a.s.open !== b.s.open) return a.s.open ? -1 : 1;
+    if (a.d != null && b.d != null) return a.d - b.d;
+    if (a.d != null) return -1; if (b.d != null) return 1;
+    return (a.p.name || a.p.title).localeCompare(b.p.name || b.p.title, 'zh-Hant');
+  });
+
+  const key = ls.get(K.key, '');
+  let notice = '';
+  if (!places.length) notice = `<div class="msg"><b>還沒有清單。</b><br>按右上「設定」，貼上金鑰、匯入 Takeout 下載的「想去的地方」，再按查詢。</div>`;
+  else if (!key) notice = `<div class="msg">還沒有金鑰，所以查不了營業時間。按右上「設定」貼上金鑰。</div>`;
+  else {
+    const todo = places.filter(p => !p.fetchedAt && !p.skip).length;
+    if (todo) notice = `<div class="msg">有 ${todo} 家店還沒查營業時間。到「設定」按「查詢尚未查過的店」。</div>`;
+  }
+  $('notice').innerHTML = notice;
+  $('cnt').textContent = places.length ? `營業中 ${openRows.length} 家／清單共 ${places.length} 家${q ? '（已篩選）' : ''}` : '';
+  $('list').innerHTML = shown.map(r => {
+    const p = r.p, nm = p.name || p.title;
+    const href = p.mapsUri || p.url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.title));
+    const sub = [p.name && p.name !== p.title ? '清單名稱：' + p.title : '', p.note, p.addr].filter(Boolean).join('　');
+    return `<li class="p"><a href="${esc(href)}" target="_blank" rel="noopener">
+      <span class="nm">${esc(nm)}</span><span class="ds">${esc(fmtD(r.d))}</span>
+      <span class="st ${r.s.k}">${esc(r.s.txt)}</span><span></span>
+      ${sub ? `<span class="sub">${esc(sub)}</span>` : ''}
+    </a>${(p.fetchedAt || p.err) && !p.skip ? `<div style="padding:0 14px 10px"><button class="fix" data-id="${esc(p.id)}">比對錯店了？</button></div>` : ''}</li>`;
+  }).join('') || (places.length ? `<div class="msg">${mode === 'open' ? '現在清單裡沒有營業中的店。按「全部」看所有店。' : '沒有符合的店。'}</div>` : '');
+  updateSettings();
+}
+
+/* ---------- 用量 ---------- */
+function monthKey(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function usage(){ const u = ls.get(K.usage, {}); return u.m === monthKey() ? u.n : 0; }
+function addUsage(){ ls.set(K.usage, {m: monthKey(), n: usage() + 1}); }
+
+function updateSettings(){
+  const key = ls.get(K.key, '');
+  $('keyState').textContent = key ? `已儲存金鑰（結尾 …${key.slice(-4)}）` : '尚未儲存金鑰';
+  const todo = places.filter(p => !p.fetchedAt && !p.skip).length;
+  const can = places.filter(p => !p.skip).length;
+  $('fetchInfo').textContent = places.length ? `清單「${ls.get(K.list, '想去的地方')}」共 ${places.length} 家，還沒查的 ${todo} 家。每家店只要查一次，之後「現在有沒有開」都是在手機上算，不會再花用量。` : '先匯入清單。';
+  $('fetchNew').disabled = busy || !todo || !key;
+  $('fetchAll').disabled = busy || !can || !key;
+  const n = usage();
+  $('usage').textContent = `這個月這支手機已查 ${n} 次，離每月 ${FREE} 次免費額度還有 ${Math.max(0, FREE - n)} 次。`;
+}
+
+/* ---------- 查詢 Google ---------- */
+function explain(status, msg){
+  msg = msg || '';
+  if (/API key not valid|API_KEY_INVALID/i.test(msg)) return '金鑰不正確，請重新貼上金鑰。';
+  if (/referer|referrer/i.test(msg)) return '金鑰的網站限制擋住了這個網址。請在 Google Cloud 金鑰設定裡，把這個網頁的網址加進「網站限制」。';
+  if (/has not been used|is disabled|SERVICE_DISABLED/i.test(msg)) return '這個專案還沒啟用 Places API (New)，或剛啟用還沒生效，等幾分鐘再試。';
+  if (/billing/i.test(msg)) return '專案沒有連結帳單帳戶。';
+  if (/blocked|API_KEY_SERVICE_BLOCKED/i.test(msg)) return '金鑰的 API 限制沒有包含 Places API (New)。';
+  if (status === 429) return 'Google 說查得太快或超過配額，等一下再試。';
+  return `Google 回傳錯誤（${status}）：${msg}`;
+}
+async function lookup(p, query){
+  const key = ls.get(K.key, '');
+  const body = {textQuery: query || p.title, languageCode: 'zh-TW', pageSize: 1};
+  if (p.hint) body.locationBias = {circle: {center: {latitude: p.hint.lat, longitude: p.hint.lng}, radius: 500}};
+  const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': FIELDS},
+    body: JSON.stringify(body),
+    referrerPolicy: 'no-referrer-when-downgrade'
+  });
+  addUsage();
+  let j = {}; try{ j = await res.json(); }catch(e){}
+  if (!res.ok){ const e = new Error(explain(res.status, j.error && j.error.message)); e.fatal = res.status !== 429 && res.status < 500; throw e; }
+  const r = (j.places || [])[0];
+  if (!r){ p.fetchedAt = Date.now(); p.err = '找不到這家店'; p.hours = null; return; }
+  p.placeId = r.id;
+  p.name = r.displayName && r.displayName.text || '';
+  p.addr = r.formattedAddress || '';
+  p.loc = r.location ? {lat: r.location.latitude, lng: r.location.longitude} : null;
+  p.hours = r.regularOpeningHours && r.regularOpeningHours.periods || null;
+  p.utc = (typeof r.utcOffsetMinutes === 'number') ? r.utcOffsetMinutes : null;
+  p.mapsUri = r.googleMapsUri || '';
+  p.status = r.businessStatus || '';
+  p.err = '';
+  p.fetchedAt = Date.now();
+}
+async function runFetch(all){
+  const list = places.filter(p => !p.skip && (all || !p.fetchedAt));
+  if (!list.length) return;
+  const left = FREE - usage();
+  if (all || list.length > left){
+    const warn = list.length > left ? `\n\n注意：這會超過這個月剩下的免費次數（約 ${Math.max(0,left)} 次），超過的部分 Google 會收費。` : '';
+    if (!await ask(`要查 ${list.length} 家店，會用掉 ${list.length} 次查詢。${warn}`)) return;
+  }
+  busy = true; stopFlag = false; $('stop').hidden = false; $('fetchErr').textContent = '';
+  updateSettings();
+  let done = 0, fail = 0;
+  const work = list.slice();
+  async function worker(){
+    while (work.length && !stopFlag){
+      const p = work.shift();
+      try{ await lookup(p); }
+      catch(e){
+        if (e.fatal){ stopFlag = true; $('fetchErr').textContent = e.message; break; }
+        p.err = e.message; fail++;
+      }
+      done++;
+      $('prog').style.width = (done / list.length * 100) + '%';
+      $('fetchState').textContent = `已查 ${done}／${list.length}${fail ? `，${fail} 家失敗` : ''}`;
+      if (done % 5 === 0) save();
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  save(); busy = false; $('stop').hidden = true;
+  $('fetchState').textContent += stopFlag && done < list.length ? '（已停止）' : '，完成';
+  render();
+}
+function save(){
+  if (!ls.set(K.places, places)) $('fetchErr').textContent = '手機的瀏覽器儲存空間不夠，資料沒有存起來。';
+}
+
+/* ---------- 簡單的確認視窗（頁內） ---------- */
+function ask(text){
+  return new Promise(res => {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<div class="db" style="padding-top:16px"><p style="color:inherit;white-space:pre-wrap;font-size:15px">${esc(text)}</p><div class="row"><button class="pri" data-v="1">繼續</button><button data-v="0">取消</button></div></div>`;
+    document.body.appendChild(d);
+    d.addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (v != null){ d.close(); d.remove(); res(v === '1'); } });
+    d.addEventListener('cancel', () => { d.remove(); res(false); });
+    d.showModal();
+  });
+}
+
+/* ---------- 事件 ---------- */
+$('tOpen').onclick = () => { mode = 'open'; $('tOpen').setAttribute('aria-pressed', 'true'); $('tAll').setAttribute('aria-pressed', 'false'); render(); };
+$('tAll').onclick = () => { mode = 'all'; $('tAll').setAttribute('aria-pressed', 'true'); $('tOpen').setAttribute('aria-pressed', 'false'); render(); };
+$('q').oninput = render;
+$('relocate').onclick = locate;
+$('openSet').onclick = () => { updateSettings(); $('set').showModal(); };
+$('closeSet').onclick = () => { $('set').close(); render(); };
+$('saveKey').onclick = () => {
+  const v = $('key').value.trim();
+  if (!v) return;
+  ls.set(K.key, v); $('key').value = ''; updateSettings(); render();
+};
+$('clearKey').onclick = () => { ls.del(K.key); updateSettings(); render(); };
+
+let zipLists = [];
+$('file').onchange = async () => {
+  const f = $('file').files[0];
+  pendingCsv = null; zipLists = []; $('pickWrap').hidden = true; $('doImport').disabled = true;
+  if (!f) return;
+  $('fileState').textContent = '讀取中…';
+  try{
+    if (/\.zip$/i.test(f.name) || f.type.includes('zip')){
+      const all = (await unzipCsvs(await f.arrayBuffer())).map(x => ({name: x.name.split('/').pop().replace(/\.csv$/i, ''), items: csvToItems(x.text)})).filter(x => x.items.length);
+      if (!all.length) throw new Error('zip 裡沒有找到清單 CSV。匯出時要勾「已儲存」(Saved)。');
+      zipLists = all;
+      const pref = all.findIndex(x => /想去|want to go|行きたい/i.test(x.name));
+      $('pick').innerHTML = all.map((x, i) => `<option value="${i}" ${i === (pref < 0 ? 0 : pref) ? 'selected' : ''}>${esc(x.name)}（${x.items.length} 家）</option>`).join('');
+      $('pickWrap').hidden = false;
+      pendingCsv = all[pref < 0 ? 0 : pref];
+    } else {
+      const items = csvToItems(await f.text());
+      if (!items.length) throw new Error('這個 CSV 裡沒有地點');
+      pendingCsv = {name: f.name.replace(/\.csv$/i, ''), items};
+    }
+    $('fileState').textContent = `「${pendingCsv.name}」有 ${pendingCsv.items.length} 個地點。`;
+    $('doImport').disabled = false;
+  }catch(e){ $('fileState').textContent = e.message; }
+};
+$('pick').onchange = () => { pendingCsv = zipLists[+$('pick').value]; $('fileState').textContent = `「${pendingCsv.name}」有 ${pendingCsv.items.length} 個地點。`; };
+$('doImport').onclick = () => {
+  if (!pendingCsv) return;
+  const old = new Map(places.map(p => [p.id, p]));
+  places = pendingCsv.items.map(it => {
+    const o = old.get(it.id);
+    const base = o ? Object.assign(o, {title: it.title, note: it.note, url: it.url, hint: it.hint}) : it;
+    if (isCoordTitle(base.title) && base.hint){ base.skip = true; base.name = base.name || '地圖上標記的位置'; }
+    return base;
+  });
+  ls.set(K.list, pendingCsv.name);
+  save();
+  const reused = pendingCsv.items.filter(it => old.has(it.id) && old.get(it.id).fetchedAt).length;
+  $('fileState').textContent = `已匯入 ${places.length} 個地點${reused ? `，其中 ${reused} 家之前查過，不用再查` : ''}。接著按「查詢尚未查過的店」。`;
+  $('doImport').disabled = true;
+  render();
+};
+$('fetchNew').onclick = () => runFetch(false);
+$('fetchAll').onclick = () => runFetch(true);
+$('stop').onclick = () => { stopFlag = true; };
+$('wipe').onclick = async () => {
+  if (!await ask('要清除清單和查過的營業時間嗎？金鑰會保留。之後要重新匯入、重新查詢。')) return;
+  places = []; ls.del(K.places); ls.del(K.list); render();
+};
+
+let fixing = null;
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('.fix'); if (!b) return;
+  e.preventDefault();
+  fixing = places.find(p => p.id === b.dataset.id); if (!fixing) return;
+  $('fixWas').textContent = `清單上的名稱：${fixing.title}${fixing.name ? `\n目前比對到：${fixing.name}${fixing.addr ? '（' + fixing.addr + '）' : ''}` : ''}`;
+  $('fixWas').style.whiteSpace = 'pre-wrap';
+  $('fixQ').value = fixing.title; $('fixState').textContent = '';
+  $('fixDlg').showModal();
+});
+$('fixCancel').onclick = () => $('fixDlg').close();
+$('fixGo').onclick = async () => {
+  if (!fixing) return;
+  if (!ls.get(K.key, '')){ $('fixState').textContent = '請先在設定貼上金鑰。'; return; }
+  $('fixGo').disabled = true; $('fixState').textContent = '查詢中…';
+  try{ await lookup(fixing, $('fixQ').value.trim() || fixing.title); save(); $('fixDlg').close(); render(); }
+  catch(err){ $('fixState').textContent = err.message; }
+  $('fixGo').disabled = false;
+};
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ render(); } });
+setInterval(() => { if (!document.hidden) render(); }, 60000);
+
+render();
+locate();
+if (!places.length || !ls.get(K.key, '')) $('set').showModal();
+}
+</script>
+</body>
+</html>
