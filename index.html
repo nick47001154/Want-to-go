@@ -110,6 +110,12 @@ input[type=file]{font-size:15px;width:100%;margin:6px 0}
     <p id="usage" class="small"></p>
     <p class="small">每查一家店算一次「Text Search Enterprise」，Google 每月前 1,000 次免費。這裡的數字是這支手機自己記的，正式用量以 Google Cloud 帳單頁為準。</p>
 
+    <h3>備份和還原</h3>
+    <p>在一台裝置查好之後，按「下載備份檔」，把檔案傳到另一台裝置，在那邊按「從備份檔還原」，就不用再查一次。金鑰不會放進備份檔。</p>
+    <div class="row"><button id="backup" class="pri">下載備份檔</button><label class="btn" for="restore" style="display:inline-flex;align-items:center;margin:0">從備份檔還原</label></div>
+    <input id="restore" type="file" accept=".json,application/json,text/plain" hidden>
+    <p id="bakState" class="small" aria-live="polite"></p>
+
     <h3>資料</h3>
     <button id="wipe">清除清單和查過的資料</button>
   </div>
@@ -374,12 +380,16 @@ async function lookup(p, query){
   const key = ls.get(K.key, '');
   const body = {textQuery: query || p.title, languageCode: 'zh-TW', pageSize: 1};
   if (p.hint) body.locationBias = {circle: {center: {latitude: p.hint.lat, longitude: p.hint.lng}, radius: 500}};
-  const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+  let res;
+  try{ res = await fetch('https://places.googleapis.com/v1/places:searchText', {
     method: 'POST',
     headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': FIELDS},
     body: JSON.stringify(body),
     referrerPolicy: 'no-referrer-when-downgrade'
-  });
+  }); }catch(err){
+    const e = new Error(`連不到 Google（${err && err.message || err}）。請確認手機有網路，並在設定裡清除金鑰後重新貼上一次；如果有開廣告阻擋或 VPN，先關掉再試。`);
+    e.fatal = true; throw e;
+  }
   addUsage();
   let j = {}; try{ j = await res.json(); }catch(e){}
   if (!res.ok){ const e = new Error(explain(res.status, j.error && j.error.message)); e.fatal = res.status !== 429 && res.status < 500; throw e; }
@@ -414,7 +424,7 @@ async function runFetch(all){
       try{ await lookup(p); }
       catch(e){
         if (e.fatal){ stopFlag = true; $('fetchErr').textContent = e.message; break; }
-        p.err = e.message; fail++;
+        p.err = e.message; fail++; $('fetchErr').textContent = e.message;
       }
       done++;
       $('prog').style.width = (done / list.length * 100) + '%';
@@ -424,7 +434,7 @@ async function runFetch(all){
   }
   await Promise.all([worker(), worker(), worker()]);
   save(); busy = false; $('stop').hidden = true;
-  $('fetchState').textContent += stopFlag && done < list.length ? '（已停止）' : '，完成';
+  $('fetchState').textContent = (done ? $('fetchState').textContent : '一家都沒查到') + (stopFlag && done < list.length ? '（已停止）' : '，完成');
   render();
 }
 function save(){
@@ -451,7 +461,7 @@ $('relocate').onclick = locate;
 $('openSet').onclick = () => { updateSettings(); $('set').showModal(); };
 $('closeSet').onclick = () => { $('set').close(); render(); };
 $('saveKey').onclick = () => {
-  const v = $('key').value.trim();
+  const v = $('key').value.replace(/[^\x21-\x7E]/g, '');
   if (!v) return;
   ls.set(K.key, v); $('key').value = ''; updateSettings(); render();
 };
@@ -504,6 +514,33 @@ $('stop').onclick = () => { stopFlag = true; };
 $('wipe').onclick = async () => {
   if (!await ask('要清除清單和查過的營業時間嗎？金鑰會保留。之後要重新匯入、重新查詢。')) return;
   places = []; ls.del(K.places); ls.del(K.list); render();
+};
+
+$('backup').onclick = () => {
+  if (!places.length){ $('bakState').textContent = '目前沒有清單可以備份。'; return; }
+  const d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const blob = new Blob([JSON.stringify({app: 'want-to-go', v: 1, at: Date.now(), list: ls.get(K.list, '想去的地方'), places})], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `想去的地方-備份-${stamp}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  const done = places.filter(p => p.fetchedAt).length;
+  $('bakState').textContent = `已下載備份檔（${places.length} 個地點，其中 ${done} 家查過）。把它傳到另一台裝置。`;
+};
+$('restore').onchange = async () => {
+  const f = $('restore').files[0]; if (!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== 'want-to-go' || !Array.isArray(j.places)) throw new Error('這不是這個網頁的備份檔');
+    const done = j.places.filter(p => p.fetchedAt).length;
+    if (places.length && !await ask(`要用備份檔取代這台裝置目前的清單嗎？\n備份檔有 ${j.places.length} 個地點，其中 ${done} 家查過。`)){ $('restore').value = ''; return; }
+    places = j.places.filter(p => p && typeof p.id === 'string' && typeof p.title === 'string');
+    ls.set(K.list, String(j.list || '想去的地方'));
+    save();
+    $('bakState').textContent = `已還原 ${places.length} 個地點，其中 ${done} 家不用再查。`;
+    render();
+  }catch(e){ $('bakState').textContent = '還原失敗：' + e.message; }
+  $('restore').value = '';
 };
 
 let fixing = null;
