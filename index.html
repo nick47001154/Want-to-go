@@ -28,6 +28,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tabs{display:flex;gap:6px;margin-top:12px}
 .tabs button{flex:1;min-height:40px;background:rgba(255,255,255,.12);color:#fff}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--brand);font-weight:600}
+#chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+#chips:empty{display:none}
+#chips button{flex:none;min-height:36px;font-size:14px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.12);color:#fff}
+#chips button[aria-pressed=true]{background:var(--acc);color:#14201c;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:0 7px;border-radius:9px;background:light-dark(#e6f1ee,#22332e);color:light-dark(#0f6b5c,#8fd6c3);margin-right:4px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin:0}
+.chk input{width:22px;height:22px;flex:none}
+.lrow{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
+.lrow span{flex:1;font-size:15px}
+.lrow button{min-height:36px;font-size:14px}
 #q{width:100%;margin-top:10px;font-size:16px;min-height:42px;border-radius:10px;border:0;padding:0 12px;background:rgba(255,255,255,.95);color:#14201c}
 main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:720px;margin:0 auto}
 .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
@@ -71,6 +81,7 @@ input[type=file]{font-size:15px;width:100%;margin:6px 0}
     <button id="tOpen" aria-pressed="true">營業中</button>
     <button id="tAll" aria-pressed="false">全部</button>
   </div>
+  <div id="chips" role="group" aria-label="選擇清單"></div>
   <input id="q" type="search" placeholder="搜尋店名或備註" autocomplete="off">
 </header>
 <main>
@@ -90,14 +101,14 @@ input[type=file]{font-size:15px;width:100%;margin:6px 0}
     <p id="keyState" class="small"></p>
 
     <h3>2. 匯入清單</h3>
-    <p>選 Google Takeout 下載的 .zip（裡面有「已儲存」資料夾），或直接選「想去的地方.csv」。</p>
+    <p>選 Google Takeout 下載的 .zip（裡面有「已儲存」資料夾），或直接選某份清單的 .csv。可以一次勾選好幾份清單；重新匯入同名的清單會更新那一份，其他清單不受影響。</p>
     <input id="file" type="file" accept=".zip,.csv,text/csv,application/zip">
-    <div id="pickWrap" hidden>
-      <label for="pick">要用哪一份清單</label>
-      <select id="pick"></select>
-    </div>
+    <div id="pickWrap" hidden></div>
     <p id="fileState" class="small"></p>
-    <button id="doImport" class="pri" disabled>匯入這份清單</button>
+    <button id="doImport" class="pri" disabled>匯入勾選的清單</button>
+
+    <h3>目前的清單</h3>
+    <div id="myLists"><p class="small">還沒有清單。</p></div>
 
     <h3>3. 查詢營業時間</h3>
     <p id="fetchInfo" class="small"></p>
@@ -150,7 +161,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let places = ls.get(K.places, []);
 let me = null;          // {lat,lng,acc}
 let mode = 'open';
-let pendingCsv = null;  // {name, rows}
+let zipLists = [];      // [{name, items}]
+const LEGACY = ls.get(K.list, '想去的地方');
+for (const p of places){
+  if (!Array.isArray(p.lists) || !p.lists.length) p.lists = [LEGACY];
+  if (!p.notes) p.notes = p.note ? {[p.lists[0]]: p.note} : {};
+}
+let view = ls.get('wtg.view', '*');
+const listNames = () => { const m = new Map(); for (const p of places) for (const l of p.lists) m.set(l, (m.get(l) || 0) + 1); return [...m.entries()]; };
+const noteOf = p => [...new Set(Object.values(p.notes || {}).filter(Boolean))].join('｜');
 let stopFlag = false, busy = false;
 
 /* ---------- CSV ---------- */
@@ -312,10 +331,14 @@ function locate(){
 /* ---------- 畫面 ---------- */
 function render(){
   const q = $('q').value.trim().toLowerCase();
-  const rows = places.map(p => {
+  const names = listNames();
+  if (view !== '*' && !names.some(([n]) => n === view)) view = '*';
+  $('chips').innerHTML = names.length > 1 ? [['*', '全部清單'], ...names.map(([n]) => [n, n])].map(([v, t]) => `<button data-v="${esc(v)}" aria-pressed="${v === view}">${esc(t)}</button>`).join('') : '';
+  const pool = view === '*' ? places : places.filter(p => p.lists.includes(view));
+  const rows = pool.map(p => {
     const loc = p.loc || p.hint;
     return {p, s: openState(p), d: (me && loc) ? dist(me, loc) : null};
-  }).filter(r => !q || (r.p.name || '').toLowerCase().includes(q) || r.p.title.toLowerCase().includes(q) || (r.p.note || '').toLowerCase().includes(q));
+  }).filter(r => !q || (r.p.name || '').toLowerCase().includes(q) || r.p.title.toLowerCase().includes(q) || noteOf(r.p).toLowerCase().includes(q) || r.p.lists.some(l => l.toLowerCase().includes(q)));
   const openRows = rows.filter(r => r.s.open);
   const shown = mode === 'open' ? openRows : rows;
   shown.sort((a, b) => {
@@ -334,15 +357,16 @@ function render(){
     if (todo) notice = `<div class="msg">有 ${todo} 家店還沒查營業時間。到「設定」按「查詢尚未查過的店」。</div>`;
   }
   $('notice').innerHTML = notice;
-  $('cnt').textContent = places.length ? `營業中 ${openRows.length} 家／清單共 ${places.length} 家${q ? '（已篩選）' : ''}` : '';
+  $('cnt').textContent = places.length ? `營業中 ${openRows.length} 家／${view === '*' ? (names.length > 1 ? names.length + ' 份清單' : '清單') : '「' + view + '」'}共 ${pool.length} 家${q ? '（已篩選）' : ''}` : '';
   $('list').innerHTML = shown.map(r => {
     const p = r.p, nm = p.name || p.title;
     const href = p.mapsUri || p.url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.title));
-    const sub = [p.name && p.name !== p.title ? '清單名稱：' + p.title : '', p.note, p.addr].filter(Boolean).join('　');
+    const sub = [p.name && p.name !== p.title ? '清單名稱：' + p.title : '', noteOf(p), p.addr].filter(Boolean).join('　');
+    const tags = view === '*' && names.length > 1 ? p.lists.map(l => `<span class="tag">${esc(l)}</span>`).join('') : '';
     return `<li class="p"><a href="${esc(href)}" target="_blank" rel="noopener">
       <span class="nm">${esc(nm)}</span><span class="ds">${esc(fmtD(r.d))}</span>
       <span class="st ${r.s.k}">${esc(r.s.txt)}</span><span></span>
-      ${sub ? `<span class="sub">${esc(sub)}</span>` : ''}
+      ${tags || sub ? `<span class="sub">${tags}${esc(sub)}</span>` : ''}
     </a>${(p.fetchedAt || p.err) && !p.skip ? `<div style="padding:0 14px 10px"><button class="fix" data-id="${esc(p.id)}">比對錯店了？</button></div>` : ''}</li>`;
   }).join('') || (places.length ? `<div class="msg">${mode === 'open' ? '現在清單裡沒有營業中的店。按「全部」看所有店。' : '沒有符合的店。'}</div>` : '');
   updateSettings();
@@ -358,7 +382,9 @@ function updateSettings(){
   $('keyState').textContent = key ? `已儲存金鑰（結尾 …${key.slice(-4)}）` : '尚未儲存金鑰';
   const todo = places.filter(p => !p.fetchedAt && !p.skip).length;
   const can = places.filter(p => !p.skip).length;
-  $('fetchInfo').textContent = places.length ? `清單「${ls.get(K.list, '想去的地方')}」共 ${places.length} 家，還沒查的 ${todo} 家。每家店只要查一次，之後「現在有沒有開」都是在手機上算，不會再花用量。` : '先匯入清單。';
+  const nm = listNames();
+  $('myLists').innerHTML = nm.length ? nm.map(([n, c]) => `<div class="lrow"><span>${esc(n)}（${c} 家）</span><button class="dropList" data-v="${esc(n)}">移除</button></div>`).join('') : '<p class="small">還沒有清單。</p>';
+  $('fetchInfo').textContent = places.length ? `${nm.length} 份清單共 ${places.length} 家店（重複的只算一家），還沒查的 ${todo} 家。每家店只要查一次，之後「現在有沒有開」都是在手機上算，不會再花用量。` : '先匯入清單。';
   $('fetchNew').disabled = busy || !todo || !key;
   $('fetchAll').disabled = busy || !can || !key;
   const n = usage();
@@ -390,9 +416,14 @@ async function lookup(p, query){
     const e = new Error(`連不到 Google（${err && err.message || err}）。請確認手機有網路，並在設定裡清除金鑰後重新貼上一次；如果有開廣告阻擋或 VPN，先關掉再試。`);
     e.fatal = true; throw e;
   }
-  addUsage();
   let j = {}; try{ j = await res.json(); }catch(e){}
-  if (!res.ok){ const e = new Error(explain(res.status, j.error && j.error.message)); e.fatal = res.status !== 429 && res.status < 500; throw e; }
+  if (!res.ok){
+    const e = new Error(explain(res.status, j.error && j.error.message));
+    e.rate = res.status === 429 || res.status >= 500;
+    e.fatal = !e.rate;
+    throw e;
+  }
+  addUsage();
   const r = (j.places || [])[0];
   if (!r){ p.fetchedAt = Date.now(); p.err = '找不到這家店'; p.hours = null; return; }
   p.placeId = r.id;
@@ -416,23 +447,37 @@ async function runFetch(all){
   }
   busy = true; stopFlag = false; $('stop').hidden = false; $('fetchErr').textContent = '';
   updateSettings();
-  let done = 0, fail = 0;
+  let done = 0, fail = 0, pauseUntil = 0, waitSec = 20;
+  const tries = new Map();
   const work = list.slice();
+  const nap = ms => new Promise(r => setTimeout(r, ms));
   async function worker(){
     while (work.length && !stopFlag){
-      const p = work.shift();
-      try{ await lookup(p); }
+      while (Date.now() < pauseUntil && !stopFlag) await nap(500);
+      if (stopFlag) break;
+      const p = work.shift(); if (!p) break;
+      try{ await lookup(p); waitSec = 20; await nap(150); }
       catch(e){
         if (e.fatal){ stopFlag = true; $('fetchErr').textContent = e.message; break; }
+        const n = (tries.get(p) || 0) + 1; tries.set(p, n);
+        if (e.rate && n <= 6){
+          work.unshift(p);
+          if (Date.now() >= pauseUntil){
+            pauseUntil = Date.now() + waitSec * 1000;
+            $('fetchState').textContent = `已查 ${done}／${list.length}。Google 要求放慢速度，${waitSec} 秒後自動繼續，畫面不要關…`;
+            waitSec = Math.min(waitSec * 2, 120);
+          }
+          continue;
+        }
         p.err = e.message; fail++; $('fetchErr').textContent = e.message;
       }
       done++;
       $('prog').style.width = (done / list.length * 100) + '%';
-      $('fetchState').textContent = `已查 ${done}／${list.length}${fail ? `，${fail} 家失敗` : ''}`;
+      $('fetchState').textContent = `已查 ${done}／${list.length}${fail ? `，${fail} 家失敗` : ''}${Date.now() < pauseUntil ? '。Google 要求放慢速度，稍等後自動繼續，畫面不要關…' : ''}`;
       if (done % 5 === 0) save();
     }
   }
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all([worker(), worker()]);
   save(); busy = false; $('stop').hidden = true;
   $('fetchState').textContent = (done ? $('fetchState').textContent : '一家都沒查到') + (stopFlag && done < list.length ? '（已停止）' : '，完成');
   render();
@@ -467,10 +512,28 @@ $('saveKey').onclick = () => {
 };
 $('clearKey').onclick = () => { ls.del(K.key); updateSettings(); render(); };
 
-let zipLists = [];
+function showPick(){
+  const have = new Set(listNames().map(([n]) => n));
+  $('pickWrap').innerHTML = '<label>要匯入哪些清單</label>' + zipLists.map((x, i) => {
+    const on = have.has(x.name) || /想去|want to go|行きたい/i.test(x.name) || zipLists.length === 1;
+    return `<label class="chk"><input type="checkbox" value="${i}" ${on ? 'checked' : ''}>${esc(x.name)}（${x.items.length} 家）${have.has(x.name) ? '・已匯入過' : ''}</label>`;
+  }).join('');
+  $('pickWrap').hidden = false;
+  pickInfo();
+}
+function picked(){ return [...$('pickWrap').querySelectorAll('input:checked')].map(i => zipLists[+i.value]); }
+function pickInfo(){
+  const sel = picked();
+  const known = new Set(places.filter(p => p.fetchedAt || p.skip).map(p => p.id));
+  const ids = new Set(); sel.forEach(x => x.items.forEach(it => ids.add(it.id)));
+  const fresh = [...ids].filter(id => !known.has(id)).length;
+  $('fileState').textContent = sel.length ? `勾了 ${sel.length} 份，共 ${ids.size} 家店，其中 ${fresh} 家還沒查過（查詢時每家算 1 次）。` : '請至少勾一份清單。';
+  $('doImport').disabled = !sel.length;
+}
+$('pickWrap').addEventListener('change', pickInfo);
 $('file').onchange = async () => {
   const f = $('file').files[0];
-  pendingCsv = null; zipLists = []; $('pickWrap').hidden = true; $('doImport').disabled = true;
+  zipLists = []; $('pickWrap').hidden = true; $('doImport').disabled = true;
   if (!f) return;
   $('fileState').textContent = '讀取中…';
   try{
@@ -478,48 +541,61 @@ $('file').onchange = async () => {
       const all = (await unzipCsvs(await f.arrayBuffer())).map(x => ({name: x.name.split('/').pop().replace(/\.csv$/i, ''), items: csvToItems(x.text)})).filter(x => x.items.length);
       if (!all.length) throw new Error('zip 裡沒有找到清單 CSV。匯出時要勾「已儲存」(Saved)。');
       zipLists = all;
-      const pref = all.findIndex(x => /想去|want to go|行きたい/i.test(x.name));
-      $('pick').innerHTML = all.map((x, i) => `<option value="${i}" ${i === (pref < 0 ? 0 : pref) ? 'selected' : ''}>${esc(x.name)}（${x.items.length} 家）</option>`).join('');
-      $('pickWrap').hidden = false;
-      pendingCsv = all[pref < 0 ? 0 : pref];
     } else {
       const items = csvToItems(await f.text());
       if (!items.length) throw new Error('這個 CSV 裡沒有地點');
-      pendingCsv = {name: f.name.replace(/\.csv$/i, ''), items};
+      zipLists = [{name: f.name.replace(/\.csv$/i, '').replace(/\s*\(\d+\)$/, ''), items}];
     }
-    $('fileState').textContent = `「${pendingCsv.name}」有 ${pendingCsv.items.length} 個地點。`;
-    $('doImport').disabled = false;
+    showPick();
   }catch(e){ $('fileState').textContent = e.message; }
 };
-$('pick').onchange = () => { pendingCsv = zipLists[+$('pick').value]; $('fileState').textContent = `「${pendingCsv.name}」有 ${pendingCsv.items.length} 個地點。`; };
 $('doImport').onclick = () => {
-  if (!pendingCsv) return;
-  const old = new Map(places.map(p => [p.id, p]));
-  places = pendingCsv.items.map(it => {
-    const o = old.get(it.id);
-    const base = o ? Object.assign(o, {title: it.title, note: it.note, url: it.url, hint: it.hint}) : it;
-    if (isCoordTitle(base.title) && base.hint){ base.skip = true; base.name = base.name || '地圖上標記的位置'; }
-    return base;
-  });
-  ls.set(K.list, pendingCsv.name);
+  const sel = picked(); if (!sel.length) return;
+  const byId = new Map(places.map(p => [p.id, p]));
+  const known = new Set(places.filter(p => p.fetchedAt).map(p => p.id));
+  for (const x of sel){
+    for (const p of places){ p.lists = p.lists.filter(l => l !== x.name); if (p.notes) delete p.notes[x.name]; }
+    for (const it of x.items){
+      let p = byId.get(it.id);
+      if (!p){ p = Object.assign({}, it, {lists: [], notes: {}}); delete p.note; byId.set(it.id, p); places.push(p); }
+      Object.assign(p, {title: it.title, url: it.url, hint: it.hint});
+      if (!p.lists.includes(x.name)) p.lists.push(x.name);
+      if (it.note) p.notes[x.name] = it.note;
+      if (isCoordTitle(p.title) && p.hint){ p.skip = true; p.name = p.name || '地圖上標記的位置'; }
+    }
+  }
+  places = places.filter(p => p.lists.length);
   save();
-  const reused = pendingCsv.items.filter(it => old.has(it.id) && old.get(it.id).fetchedAt).length;
-  $('fileState').textContent = `已匯入 ${places.length} 個地點${reused ? `，其中 ${reused} 家之前查過，不用再查` : ''}。接著按「查詢尚未查過的店」。`;
-  $('doImport').disabled = true;
+  const total = new Set(sel.flatMap(x => x.items.map(it => it.id)));
+  const reused = [...total].filter(id => known.has(id)).length;
+  $('fileState').textContent = `已匯入 ${sel.map(x => '「' + x.name + '」').join('、')}，共 ${total.size} 家${reused ? `，其中 ${reused} 家之前查過，不用再查` : ''}。接著按「查詢尚未查過的店」。`;
+  $('doImport').disabled = true; $('pickWrap').hidden = true;
   render();
 };
+$('myLists').addEventListener('click', async e => {
+  const b = e.target.closest('.dropList'); if (!b) return;
+  const n = b.dataset.v;
+  if (!await ask(`要從網頁移除清單「${n}」嗎？只有這份清單裡的店會拿掉，Google Maps 上的清單不會變。`)) return;
+  for (const p of places){ p.lists = p.lists.filter(l => l !== n); if (p.notes) delete p.notes[n]; }
+  places = places.filter(p => p.lists.length);
+  save(); render();
+});
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  view = b.dataset.v; ls.set('wtg.view', view); render();
+});
 $('fetchNew').onclick = () => runFetch(false);
 $('fetchAll').onclick = () => runFetch(true);
 $('stop').onclick = () => { stopFlag = true; };
 $('wipe').onclick = async () => {
   if (!await ask('要清除清單和查過的營業時間嗎？金鑰會保留。之後要重新匯入、重新查詢。')) return;
-  places = []; ls.del(K.places); ls.del(K.list); render();
+  places = []; ls.del(K.places); ls.del(K.list); ls.del('wtg.view'); view = '*'; render();
 };
 
 $('backup').onclick = () => {
   if (!places.length){ $('bakState').textContent = '目前沒有清單可以備份。'; return; }
   const d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  const blob = new Blob([JSON.stringify({app: 'want-to-go', v: 1, at: Date.now(), list: ls.get(K.list, '想去的地方'), places})], {type: 'application/json'});
+  const blob = new Blob([JSON.stringify({app: 'want-to-go', v: 2, at: Date.now(), places})], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `想去的地方-備份-${stamp}.json`;
   document.body.appendChild(a); a.click(); a.remove();
@@ -535,7 +611,12 @@ $('restore').onchange = async () => {
     const done = j.places.filter(p => p.fetchedAt).length;
     if (places.length && !await ask(`要用備份檔取代這台裝置目前的清單嗎？\n備份檔有 ${j.places.length} 個地點，其中 ${done} 家查過。`)){ $('restore').value = ''; return; }
     places = j.places.filter(p => p && typeof p.id === 'string' && typeof p.title === 'string');
-    ls.set(K.list, String(j.list || '想去的地方'));
+    const legacy = String(j.list || '想去的地方');
+    for (const p of places){
+      if (!Array.isArray(p.lists) || !p.lists.length) p.lists = [legacy];
+      p.lists = p.lists.map(String);
+      if (!p.notes || typeof p.notes !== 'object') p.notes = p.note ? {[p.lists[0]]: String(p.note)} : {};
+    }
     save();
     $('bakState').textContent = `已還原 ${places.length} 個地點，其中 ${done} 家不用再查。`;
     render();
