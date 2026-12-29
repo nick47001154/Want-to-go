@@ -446,7 +446,9 @@ async function lookup(p, query){
   }
   let j = {}; try{ j = await res.json(); }catch(e){}
   if (!res.ok){
-    const e = new Error(explain(res.status, j.error && j.error.message));
+    const er = j.error || {};
+    const info = (er.details || []).map(d => [d.reason, d.metadata && (d.metadata.quota_limit || d.metadata.quota_metric || d.metadata.service)].filter(Boolean).join(' ')).filter(Boolean).join('；');
+    const e = new Error(explain(res.status, er.message) + `\n（Google 原文：${res.status} ${er.status || ''} ${er.message || ''}${info ? '｜' + info : ''}）`);
     e.rate = res.status === 429 || res.status >= 500;
     e.fatal = !e.rate;
     throw e;
@@ -490,6 +492,7 @@ async function runFetch(all){
         if (e.net && done > 0) e.rate = true;
         else if (e.fatal){ stopFlag = true; $('fetchErr').textContent = e.message; break; }
         const n = (tries.get(p) || 0) + 1; tries.set(p, n);
+        if (e.rate) $('fetchErr').textContent = e.message;
         if (e.rate && n <= 6){
           work.unshift(p);
           if (Date.now() >= pauseUntil){
